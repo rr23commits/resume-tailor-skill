@@ -1,20 +1,35 @@
 # Resume Tailor
 
-`resume-tailor` creates truthful, ATS-friendly resumes from a private, verified career profile. It separates career facts from job-specific presentation so a job description can influence relevance without inventing experience.
+Resume Tailor is a Codex skill for creating truthful, ATS-friendly, job-specific resumes from a private, verified career profile. It separates facts from presentation: a job description can change relevance, ordering, and wording, but it cannot add experience.
+
+## Principles
+
+- **Evidence-based:** every substantive resume claim maps to confirmed profile facts.
+- **Truthful:** gaps and uncertain claims stay out of the resume and are recorded in the private ATS review.
+- **ATS-safe:** exports use selectable text, conventional headings, real lists, and semantic reading order.
+- **User-approved:** source Markdown must be explicitly approved before DOCX/PDF export.
+- **Privacy/local-first:** real profiles, drafts, applications, and exports stay in ignored local paths.
+
+## Lifecycle
+
+`DRAFT -> USER APPROVED -> EXPORTED -> SUBMITTED -> ARCHIVED`
+
+Each target application has one private draft directory containing its job description, Markdown resume, evidence map, ATS review, and lifecycle record. Only confirmed submission creates an immutable application archive.
 
 ## Quick Start
 
-1. Keep the repository private data-free; your profile and applications belong under ignored `user_data/` and `outputs/` paths.
-2. Ask Codex to use `resume-tailor` with a confirmed career history, existing resume, or LinkedIn export.
-3. Provide a job description and review the generated private draft.
-4. Approve the draft before exporting DOCX/PDF or recording a submission.
+Keep personal data under ignored `user_data/` and `outputs/` paths. Then ask Codex:
 
 ```text
 /resume-tailor I want to apply for this job:
 [job description]
 ```
 
-Run the checks locally:
+Codex can build a verified profile from career information you confirm, analyze the role, create a private draft, and export only after your approval.
+
+Keep the repository anywhere and invoke the skill by path, or copy/symlink it into `${CODEX_HOME:-$HOME/.codex}/skills/resume-tailor` for automatic discovery.
+
+## Validate And Test
 
 ```bash
 python3 scripts/validate_profile.py user_data/master-profile.md
@@ -22,49 +37,45 @@ python3 scripts/draft_resume.py verify user_data/master-profile.md user_data/dra
 python3 -m unittest discover -s tests
 ```
 
-## Workflow
+## Output Contract
 
-`DRAFT -> USER APPROVED -> EXPORTED -> SUBMITTED -> ARCHIVED`
+Markdown is the canonical approved source. Exports produce `resume.docx` and `resume.pdf` with matching facts and hierarchy, visible labeled external links with correct destinations, and a visible mailto-clickable email address. Every draft includes a structured private ATS review; export checks enforce source integrity, parity, links, required artifacts, and PDF visual QA.
 
-Each application keeps its job description, Markdown resume, evidence map, ATS review, and lifecycle record together. Approval locks the Markdown source for export. Only an explicitly confirmed submission creates an immutable application archive. See [output requirements](references/output-requirements.md) for artifact, link, parity, pagination, and completion rules.
-
-## Truthfulness And ATS
-
-- `user_data/master-profile.md` is the only factual source; a job description is never an experience source.
-- Every substantive resume claim maps to stable evidence IDs. Gaps and uncertain claims stay in the private ATS review, never in the resume.
-- Requirements are classified as strong match, partial match, gap, or needs confirmation.
-- The resume uses selectable text, semantic headings, conventional lists, and clean labeled external links.
-
-Read [truthfulness rules](references/truthfulness-rules.md), [ATS rules](references/ats-rules.md), and [tailoring rules](references/tailoring-rules.md) for the full contract.
+The complete contract, including pagination, archive contents, and completion gates, is in [output requirements](references/output-requirements.md).
 
 ## Privacy And Publishing
 
-This repository is safe to publish only when it contains reusable code, fictional examples, and documentation. `.gitignore` excludes private profiles, drafts, archives, generated DOCX/PDF files, and macOS metadata.
+Never commit real resumes, job descriptions, profile data, contact details, application history, approval notes, credentials, or generated DOCX/PDF files. `.gitignore` protects the private runtime paths and common local artifacts; `examples/` contains fictional-only data for demonstrations.
 
-Before pushing, verify that no private file is tracked:
+Before publishing a fork, review the [privacy guide](docs/privacy-guide.md) and run:
 
 ```bash
 git status --ignored
 git check-ignore -v user_data/master-profile.md
-git check-ignore -v outputs/applications/example/resume.pdf
 ```
 
-Do not publish resumes, job descriptions, contact details, application history, confirmation notes, access tokens, or binary exports. Use the fictional files in `examples/` for demonstrations. See the [privacy guide](docs/privacy-guide.md) before publishing a fork.
-
-## Repository Layout
+## Repository Guide
 
 ```text
 resume-tailor/
-├── SKILL.md                 # agent entry point
-├── workflows/               # task procedures
-├── references/              # truthfulness, ATS, profile, and output rules
-├── scripts/                 # validation, drafting, exporting, archiving
+├── SKILL.md                 # skill entry point and lifecycle
+├── workflows/               # setup, update, tailoring, and archive procedures
+├── references/              # profile, truthfulness, ATS, template, and output rules
+├── scripts/                 # validation, drafting, export, and submission tools
 ├── tests/                   # regression suite
-├── examples/                # fictional-only data
-├── user_data/               # private, ignored
-└── outputs/applications/    # private archives, ignored
+├── examples/                # fictional profile example
+├── user_data/               # ignored private working data
+└── outputs/applications/    # ignored private archives
 ```
 
-## Installation
+Start with [SKILL.md](SKILL.md). Detailed guidance lives in [workflows](workflows/), [truthfulness rules](references/truthfulness-rules.md), [ATS rules](references/ats-rules.md), [tailoring rules](references/tailoring-rules.md), and [profile schema](references/profile-schema.md).
 
-Keep the repository anywhere and invoke the skill by path, or copy/symlink it into `${CODEX_HOME:-$HOME/.codex}/skills/resume-tailor` for automatic discovery.
+## Limitations
+
+- The exporter requires Python with `python-docx` plus Poppler's `pdftotext` and `pdftoppm` tools.
+- DOCX visual rendering depends on LibreOffice; when unavailable, the exporter reports DOCX visual QA as unavailable instead of claiming it passed.
+- This repository provides the skill and local workflow only; GitHub repository description, topics, releases, and hosting are configured separately.
+
+## License
+
+Released under the [MIT License](LICENSE).
