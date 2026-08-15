@@ -1,0 +1,4 @@
+interface:
+  display_name: "Resume Tailor"
+  short_description: "Tailor truthful resumes to each role"
+  default_prompt: "Use $resume-tailor to tailor my verified profile for a job description."

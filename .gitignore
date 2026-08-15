@@ -1,0 +1,56 @@
+# Private career data and generated application artifacts
+user_data/**
+!user_data/.gitkeep
+outputs/**
+!outputs/.gitkeep
+!outputs/applications/.gitkeep
+.export-qa/
+
+# Generated resume exports
+*.docx
+*.pdf
+
+# Python bytecode, test output, and build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+coverage.xml
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.sample
+.secrets/
+secrets/
+credentials*.json
+service-account*.json
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Local editor, temporary, cache, and log files
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+.cache/
+tmp/
+*.log
+
+# Operating-system files
+.DS_Store
